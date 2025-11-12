@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(docs-seeker)",
+      "Skill(research)",
+      "WebSearch",
+      "WebFetch(domain:developer.chrome.com)",
+      "Bash(mkdir:*)",
+      "Bash(bash:*)",
+      "Bash(gemini:*)",
+      "Bash(/mnt/d/T6/Code/fontkit/plans/novel-translation-ai/reports/251112-context-aware-translation.md)",
+      "Bash(gemini -m gemini-2.0-flash-exp:*)",
+      "Bash(/mnt/d/T6/Code/fontkit/plans/ai-translation-backend/reports/251112-tech-stack-database.md)",
+      "WebFetch(domain:blog.csdn.net)",
+      "WebFetch(domain:cjting.me)",
+      "WebFetch(domain:www.scrapehero.com)",
+      "Bash(/mnt/d/T6/Code/fontkit/plans/ai-translation-backend/reports/251112-auth-payment.md)",
+      "Bash(/mnt/d/T6/Code/fontkit/plans/ai-translation-backend/reports/251112-ai-integration.md)",
+      "Bash(/mnt/d/T6/Code/fontkit/plans/ai-translation-backend/reports/251112-vps-deployment.md)",
+      "WebFetch(domain:github.com)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
