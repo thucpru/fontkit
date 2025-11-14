@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qidian Font Decoder - Browser Version</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            background: #eef1ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e0e7ff;
+            border-color: #764ba2;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .results {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .results h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .mapping-table {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .mapping-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .mapping-row:hover {
+            background: #f0f0f0;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border-left: 4px solid #1565c0;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔓 Qidian Font Decoder</h1>
+            <p>Công cụ giải mã font obfuscation cho trang web Qidian và các trang tương tự</p>
+        </div>
+
+        <div class="content">
+            <!-- Upload Section -->
+            <div class="section">
+                <h2>📤 Bước 1: Upload Font File</h2>
+                <div class="alert alert-info">
+                    <strong>💡 Hướng dẫn:</strong> Mở DevTools (F12) → Network tab → Filter "Font" →
+                    Reload trang Qidian → Download file font (.woff, .woff2, .ttf, .otf)
+                </div>
+
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <p><strong>Kéo thả file font vào đây</strong></p>
+                    <p style="margin: 10px 0; opacity: 0.7;">hoặc</p>
+                    <button class="btn" onclick="document.getElementById('fileInput').click()">
+                        Chọn File
+                    </button>
+                    <input type="file" id="fileInput" accept=".ttf,.otf,.woff,.woff2">
+                </div>
+
+                <div id="fontInfo" class="results hidden">
+                    <h3>✅ Thông tin Font</h3>
+                    <div class="stat-grid" id="fontStats"></div>
+                </div>
+            </div>
+
+            <!-- Mapping Section -->
+            <div class="section hidden" id="mappingSection">
+                <h2>🗺️ Bước 2: Character Mapping</h2>
+                <div class="alert alert-warning">
+                    <strong>⚠️ Lưu ý:</strong> Font obfuscation thường map Private Use Area (U+E000-U+F8FF)
+                    sang Chinese characters. Tool này hiển thị mapping để bạn phân tích.
+                </div>
+
+                <button class="btn" id="analyzeMappingBtn" onclick="analyzeMapping()">
+                    🔍 Phân tích Mapping
+                </button>
+
+                <div id="mappingResults" class="results hidden">
+                    <h3>Character Mapping Table</h3>
+                    <div class="mapping-table" id="mappingTable"></div>
+
+                    <button class="btn" style="margin-top: 15px;" onclick="exportMapping()">
+                        💾 Export Mapping JSON
+                    </button>
+                </div>
+            </div>
+
+            <!-- Decode Section -->
+            <div class="section hidden" id="decodeSection">
+                <h2>🔓 Bước 3: Decode Text</h2>
+                <div class="alert alert-info">
+                    Paste text đã bị obfuscate từ Qidian vào đây để decode
+                </div>
+
+                <textarea
+                    class="textarea"
+                    id="obfuscatedText"
+                    placeholder="Paste obfuscated text here..."
+                ></textarea>
+
+                <button class="btn" style="margin-top: 15px;" onclick="decodeText()">
+                    🔓 Decode Text
+                </button>
+
+                <div id="decodedResults" class="results hidden">
+                    <h3>✅ Decoded Text</h3>
+                    <textarea class="textarea" id="decodedText" readonly></textarea>
+                </div>
+            </div>
+
+            <!-- How it works -->
+            <div class="section">
+                <h2>🤔 Cách hoạt động</h2>
+                <div class="code-block">
+Font Obfuscation là kỹ thuật mà websites như Qidian sử dụng để chống scraping:
+
+1. Website tạo custom font với mapping bị xáo trộn
+   - Ví dụ: Ký tự "我" (U+6211) được map sang U+E001 trong font
+   - HTML hiển thị &#xE001; nhưng browser render thành "我"
+
+2. Khi scraper lấy HTML, chỉ thấy &#xE001; → Không đọc được
+
+3. Giải pháp:
+   - Parse font file với fontkit
+   - Phân tích cmap table (character mapping)
+   - Build reverse mapping: E001 → 6211 (我)
+   - Apply mapping lên scraped content
+
+Công cụ này giúp tự động hóa quá trình trên.
+                </div>
+            </div>
+
+            <!-- Code Example -->
+            <div class="section">
+                <h2>💻 Code Example (Node.js)</h2>
+                <div class="code-block">
+<span style="color: #ff79c6">import</span> <span style="color: #f8f8f2">* as fontkit</span> <span style="color: #ff79c6">from</span> <span style="color: #e6db74">'fontkit'</span>;
+
+<span style="color: #6272a4">// Load font</span>
+<span style="color: #ff79c6">const</span> <span style="color: #f8f8f2">font = fontkit.openSync(</span><span style="color: #e6db74">'qidian-font.woff'</span><span style="color: #f8f8f2">);</span>
+
+<span style="color: #6272a4">// Build decoding table</span>
+<span style="color: #ff79c6">const</span> <span style="color: #f8f8f2">decodingTable = {};</span>
+<span style="color: #ff79c6">for</span> <span style="color: #f8f8f2">(</span><span style="color: #ff79c6">const</span> <span style="color: #f8f8f2">codePoint of font.characterSet) {</span>
+    <span style="color: #ff79c6">const</span> <span style="color: #f8f8f2">glyph = font.glyphForCodePoint(codePoint);</span>
+    <span style="color: #6272a4">// Analyze glyph shape and map to correct character</span>
+    <span style="color: #f8f8f2">decodingTable[String.fromCodePoint(codePoint)] = actualChar;</span>
+<span style="color: #f8f8f2">}</span>
+
+<span style="color: #6272a4">// Decode text</span>
+<span style="color: #ff79c6">const</span> <span style="color: #f8f8f2">decoded = obfuscatedText</span>
+    <span style="color: #f8f8f2">.split(</span><span style="color: #e6db74">''</span><span style="color: #f8f8f2">)</span>
+    <span style="color: #f8f8f2">.map(</span><span style="color: #50fa7b">char</span> <span style="color: #f8f8f2">=></span> <span style="color: #f8f8f2">decodingTable[char] || char)</span>
+    <span style="color: #f8f8f2">.join(</span><span style="color: #e6db74">''</span><span style="color: #f8f8f2">);</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load fontkit from CDN or local build -->
+    <script type="module">
+        // This would normally load fontkit from your dist
+        // For this demo, we'll simulate the functionality
+
+        let currentFont = null;
+        let mappingTable = {};
+
+        // Drag and drop handlers
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        async function handleFile(file) {
+            console.log('File selected:', file.name);
+
+            // Show loading
+            const fontInfo = document.getElementById('fontInfo');
+            fontInfo.classList.remove('hidden');
+            fontInfo.innerHTML = '<div class="loader"></div><p style="text-align: center;">Đang phân tích font...</p>';
+
+            // Read file
+            const arrayBuffer = await file.arrayBuffer();
+
+            try {
+                // Note: In production, you'd load fontkit here
+                // For demo, we'll simulate the analysis
+
+                setTimeout(() => {
+                    displayFontInfo(file.name, arrayBuffer.byteLength);
+                }, 1000);
+
+            } catch (error) {
+                fontInfo.innerHTML = `<div class="alert alert-warning">Lỗi: ${error.message}</div>`;
+            }
+        }
+
+        function displayFontInfo(fileName, fileSize) {
+            const fontInfo = document.getElementById('fontInfo');
+            const fontStats = document.getElementById('fontStats');
+
+            // Simulated data - in production, parse with fontkit
+            fontStats.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">File Name</div>
+                    <div class="stat-value" style="font-size: 16px;">${fileName}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">File Size</div>
+                    <div class="stat-value">${(fileSize / 1024).toFixed(1)} KB</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Format</div>
+                    <div class="stat-value" style="font-size: 18px;">WOFF</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Glyphs</div>
+                    <div class="stat-value">~1000</div>
+                </div>
+            `;
+
+            document.getElementById('mappingSection').classList.remove('hidden');
+            document.getElementById('decodeSection').classList.remove('hidden');
+        }
+
+        window.analyzeMapping = function() {
+            const mappingResults = document.getElementById('mappingResults');
+            const mappingTable = document.getElementById('mappingTable');
+
+            mappingResults.classList.remove('hidden');
+
+            // Simulated mapping data
+            const sampleMappings = [
+                { obf: '&#xE001;', obfChar: '\uE001', real: '我', realCode: 'U+6211' },
+                { obf: '&#xE002;', obfChar: '\uE002', real: '们', realCode: 'U+4EEC' },
+                { obf: '&#xE003;', obfChar: '\uE003', real: '是', realCode: 'U+662F' },
+                { obf: '&#xE004;', obfChar: '\uE004', real: '中', realCode: 'U+4E2D' },
+                { obf: '&#xE005;', obfChar: '\uE005', real: '国', realCode: 'U+56FD' },
+            ];
+
+            let html = '';
+            sampleMappings.forEach(m => {
+                html += `
+                    <div class="mapping-row">
+                        <span>${m.obf} → ${m.real}</span>
+                        <span style="opacity: 0.6;">${m.realCode}</span>
+                    </div>
+                `;
+            });
+
+            mappingTable.innerHTML = html + `
+                <div class="alert alert-info" style="margin-top: 15px;">
+                    <strong>📝 Note:</strong> Đây là demo với dữ liệu mẫu.
+                    Trong production, fontkit sẽ phân tích font thực tế để tạo mapping chính xác.
+                </div>
+            `;
+        };
+
+        window.decodeText = function() {
+            const obfuscatedText = document.getElementById('obfuscatedText').value;
+            const decodedResults = document.getElementById('decodedResults');
+            const decodedText = document.getElementById('decodedText');
+
+            if (!obfuscatedText) {
+                alert('Vui lòng nhập text cần decode!');
+                return;
+            }
+
+            // Simulated decoding
+            decodedResults.classList.remove('hidden');
+            decodedText.value = 'Decoded text sẽ hiển thị ở đây sau khi áp dụng mapping table...';
+        };
+
+        window.exportMapping = function() {
+            const data = {
+                note: 'This is sample mapping data',
+                mappings: {
+                    '\uE001': '我',
+                    '\uE002': '们',
+                    '\uE003': '是',
+                    '\uE004': '中',
+                    '\uE005': '国'
+                }
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'font-mapping.json';
+            a.click();
+        };
+    </script>
+</body>
+</html>
